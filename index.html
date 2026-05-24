@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Frosted Glass Koi</title>
+    <style>
+      :root {
+        --page-bg-r: 250 ;
+        --page-bg-g: 250;
+        --page-bg-b: 250;
+
+        --panel-text-r: 20;
+        --panel-text-g: 20;
+        --panel-text-b: 20;
+
+        --hint-text-r: 159;
+        --hint-text-g: 176;
+        --hint-text-b: 201;
+
+        --control-bg-r: 10;
+        --control-bg-g: 20;
+        --control-bg-b: 34;
+
+        --control-hover-r: 22;
+        --control-hover-g: 35;
+        --control-hover-b: 56;
+
+        --button-border-r: 255;
+        --button-border-g: 255;
+        --button-border-b: 255;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: rgb(var(--page-bg-r) var(--page-bg-g) var(--page-bg-b));
+        overflow-x: hidden;
+        overflow-y: auto;
+        font-family: sans-serif;
+      }
+
+      body {
+        display: flex;
+        justify-content: center;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      #wrap {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      }
+
+      #stage {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 50px;
+        flex-wrap: wrap;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      #mainColumn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      #previewColumn {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 30px;
+      }
+
+      #gs3,
+      #gs3b {
+        width: fit-content;
+      }
+
+      .previewLabel {
+        color: rgb(var(--panel-text-r) var(--panel-text-g) var(--panel-text-b));
+        font-size: 12px;
+        letter-spacing: 0.02em;
+      }
+
+      .hint {
+        margin-top: 10px;
+        color: rgb(var(--hint-text-r) var(--hint-text-g) var(--hint-text-b));
+        font-size: 12px;
+        text-align: center;
+      }
+
+      #controls {
+        margin-top: 24px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        width: 100%;
+        color: rgb(var(--panel-text-r) var(--panel-text-g) var(--panel-text-b));
+        font-size: 12px;
+      }
+
+      .ctrl {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .ctrl label {
+        letter-spacing: 0.02em;
+      }
+
+      input[type="range"] {
+        width: 160px;
+        accent-color: rgb(154 209 255);
+      }
+
+      button {
+        border: 1px solid rgb(var(--button-border-r) var(--button-border-g) var(--button-border-b) / 0.18);
+        background: rgb(var(--control-bg-r) var(--control-bg-g) var(--control-bg-b) / 0.78);
+        color: rgb(238 244 255);
+        padding: 8px 12px;
+        cursor: pointer;
+        border-radius: 8px;
+      }
+
+      button:hover {
+        background: rgb(var(--control-hover-r) var(--control-hover-g) var(--control-hover-b) / 0.9);
+      }
+
+      #description {
+        writing-mode: vertical-lr;
+        text-orientation: mixed;
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        color: #000;
+        font-size: 14px;
+        line-height: 1.9;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+    <script defer src="sketch.js"></script>
+  </head>
+  <body>
+    <div id="wrap">
+      <div id="stage">
+        <div id="mainColumn">
+          <!-- p5.js のキャンバス設置先 -->
+          <div id="gs3"></div>
+        </div>
+        <div id="previewColumn">
+          <!-- 右側の補助キャンバス -->
+          <div id="gs3b"></div>
+          <p id="description">台湾語の「魚花」とは、静止した水面を魚群が泳ぐ際に広がる、花のようなさざなみを指す詩的な言葉です。<br>本作品は、テラゾー造形のガラスの折射効果とスリットグリッチを組み合わせることで表現する。</p>
+        </div>
+      </div>
+      <!-- 景深、散布、折射、石サイズ、石形状を調整する操作部 -->
+      <div id="controls">
+        <div class="ctrl">
+          <label for="slDepth">Z 軸景深 <span id="vDepth">78</span></label>
+          <input type="range" id="slDepth" min="0" max="1600" value="620" step="10">
+        </div>
+        <div class="ctrl">
+          <label for="slXY">XY 散布 <span id="vXY">58</span></label>
+          <input type="range" id="slXY" min="0" max="100" value="58" step="1">
+        </div>
+        <div class="ctrl">
+          <label for="slRefract">折射強度 <span id="vRefract">10</span></label>
+          <input type="range" id="slRefract" min="0" max="24" value="10" step="0.5">
+        </div>
+        <div class="ctrl">
+          <label for="slStoneSize">石のサイズ <span id="vStoneSize">30</span></label>
+          <input type="range" id="slStoneSize" min="10" max="78" value="30" step="1">
+        </div>
+        <div class="ctrl">
+          <label for="slStoneShape">石の形を変える <span id="vStoneShape">0</span></label>
+          <input type="range" id="slStoneShape" min="0" max="100" value="0" step="1">
+        </div>
+        <div class="ctrl" style="flex-direction: row;">
+          <button id="btnSave">保存（左）</button>
+          <button id="btnSavePreview">保存（右）</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
